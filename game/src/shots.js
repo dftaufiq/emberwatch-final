@@ -55,9 +55,10 @@ export function stageShot(name) {
     s.world.bushes[0].berries = 1;
     s.gloom = [
       gloomAt(s, 300, 'walk'),
-      gloomAt(s, 388, 'walk'),
+      gloomAt(s, 395, 'walk'),
       gloomAt(s, 985, 'burn', 0.5),
-      gloomAt(s, 1075, 'walk'),
+      gloomAt(s, 1085, 'walk'),
+      gloomAt(s, 175, 'walk'),
     ];
     s.banner = { text: 'HOLD THE LIGHT!', sub: 'The Gloomtide hates the beam — dawn is coming.', t: 99 };
     s.dialog = 'Wren: "Hold the line — dawn is coming."';
@@ -100,9 +101,9 @@ export function stageShot(name) {
     s.oil = 3;
     s.wood = 5;
     s.food = 2;
-    s.wren.x = 345;
+    s.wren.x = 295;
     s.wren.dir = 1;
-    s.gloom = [gloomAt(s, 60, 'walk'), gloomAt(s, 1180, 'walk')];
+    s.gloom = [gloomAt(s, 118, 'walk'), gloomAt(s, 1112, 'walk')];
     s.dialog = 'Wren: "Three oil. Light, or supper?"';
     s.prompt = 'PRESS 1 TO BURN · 2 TO SAVE';
     return s;
@@ -125,10 +126,12 @@ export function stageShot(name) {
     s.world.thorns[1].armed = true;
     // Attacker stands clear of the barricade so the built wood + its red
     // HP bar read between Wren and the creature.
-    const attacker = gloomAt(s, b.x + 52, 'attack');
+    const attacker = gloomAt(s, b.x + 80, 'attack');
     attacker.target = b;
     attacker.attackT = 0.6;
-    s.gloom = [attacker, gloomAt(s, 1000, 'walk')];
+    // Walker first so it carries the GLOOMTIDE name tag; a second walker
+    // closes in from the left beach so both sides of the frame threaten.
+    s.gloom = [gloomAt(s, 1000, 'walk'), attacker, gloomAt(s, 238, 'walk')];
     s.banner = { text: 'NIGHT 1 — HOLD ON', sub: 'The barricade will not hold long.', t: 99 };
     s.dialog = 'Wren: "The lamp is dark — the wood must hold!"';
     s.prompt = 'SPACE — SWING LANTERN';

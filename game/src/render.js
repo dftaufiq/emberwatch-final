@@ -77,11 +77,15 @@ function drawSky(ctx, s, p) {
     // and the tower never hide it.
     ctx.fillStyle = 'rgba(255,179,107,0.5)';
     ctx.beginPath();
-    ctx.arc(290, 225, 92, 0, 7);
+    ctx.arc(290, 225, 118, 0, 7);
     ctx.fill();
     ctx.fillStyle = '#ffb36b';
     ctx.beginPath();
-    ctx.arc(290, 225, 56, 0, 7);
+    ctx.arc(290, 225, 74, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = '#ffd9a0';
+    ctx.beginPath();
+    ctx.arc(290, 225, 40, 0, 7);
     ctx.fill();
   } else {
     // Big moon + dense stars + a thin aurora ribbon.
@@ -133,26 +137,46 @@ function drawSea(ctx, s, p) {
     }
     ctx.stroke();
   }
-  // A distant ship on the horizon — the rescue that is three nights away.
-  if (s.phase === 'day' || s.phase === 'dusk') {
-    const sx = 950;
-    const sy = 356;
+  // The rescue ship on the horizon — big enough to read as the goal in
+  // every phase. By day a sail; at dusk a silhouette; at night a row of
+  // lit portholes creeping closer, so the rescue visibly approaches.
+  {
+    const sx = s.phase === 'night' ? 1010 : 950;
+    const sy = 352;
     ctx.fillStyle = s.phase === 'day' ? '#5a4632' : '#241a2e';
     ctx.beginPath();
-    ctx.moveTo(sx - 34, sy);
-    ctx.lineTo(sx + 34, sy);
-    ctx.lineTo(sx + 24, sy + 12);
-    ctx.lineTo(sx - 24, sy + 12);
+    ctx.moveTo(sx - 52, sy);
+    ctx.lineTo(sx + 52, sy);
+    ctx.lineTo(sx + 38, sy + 18);
+    ctx.lineTo(sx - 38, sy + 18);
     ctx.closePath();
     ctx.fill();
-    ctx.fillRect(sx - 2, sy - 34, 4, 34);
+    ctx.fillRect(sx - 3, sy - 50, 6, 50);
+    ctx.fillRect(sx + 24, sy - 36, 5, 36);
     ctx.fillStyle = s.phase === 'day' ? '#f2ead8' : '#c98a5a';
     ctx.beginPath();
-    ctx.moveTo(sx + 2, sy - 34);
-    ctx.lineTo(sx + 26, sy - 6);
-    ctx.lineTo(sx + 2, sy - 6);
+    ctx.moveTo(sx + 3, sy - 50);
+    ctx.lineTo(sx + 40, sy - 8);
+    ctx.lineTo(sx + 3, sy - 8);
     ctx.closePath();
     ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(sx - 3, sy - 44);
+    ctx.lineTo(sx - 32, sy - 8);
+    ctx.lineTo(sx - 3, sy - 8);
+    ctx.closePath();
+    ctx.fill();
+    if (s.phase === 'night') {
+      // Lit portholes only — no name plate here: the plate collided with
+      // the Gloomtide and BURNING tags, and the rescue strip already
+      // names the ship in every frame.
+      ctx.fillStyle = '#ffd76a';
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(sx - 32 + i * 16, sy + 8, 3.2, 0, 7);
+        ctx.fill();
+      }
+    }
   }
   // Foam where the sea meets the shore, plus drifting kelp-dark patches.
   ctx.fillStyle = 'rgba(255,255,255,0.35)';
@@ -243,27 +267,52 @@ function drawGround(ctx, s, p) {
   // path from the tower door, supply crates and oil barrels by the tower,
   // a stacked wood pile, a rope fence along the plateau edge, dense extra
   // grass, pebbles and rain puddles that catch the sky's colour.
-  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  // Wide stepping-stone causeway down the middle — big flat stones, two
+  // abreast, so the centre foreground reads as a built path, not fill.
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
   for (let i = 0; i < 7; i++) {
     ctx.beginPath();
-    ctx.ellipse(618 + (i % 2) * 34, 492 + i * 27, 30 - i * 1.5, 10, 0, 0, 7);
+    ctx.ellipse(600 + (i % 2) * 52, 494 + i * 28, 44 - i * 2, 14, 0, 0, 7);
     ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(668 - (i % 2) * 30, 508 + i * 28, 34 - i * 1.5, 11, 0, 0, 7);
+    ctx.fill();
+  }
+  // Plank walkway from the tower door toward the signal fire.
+  ctx.fillStyle = '#7a5a34';
+  for (let i = 0; i < 6; i++) ctx.fillRect(664 + i * 40, 512 + i * 7, 34, 10);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  for (let i = 0; i < 6; i++) ctx.fillRect(664 + i * 40, 520 + i * 7, 34, 3);
+  // Big foreground boulders in the bottom corners — near-camera weight so
+  // the lowest band has silhouettes, not just speckle.
+  for (const [bx, by, br] of [[52, 706, 52], [1232, 700, 60], [180, 716, 34]]) {
+    ctx.fillStyle = 'rgba(10,12,20,0.5)';
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200,215,240,0.20)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(bx, by, br - 2, Math.PI * 1.15, Math.PI * 1.65);
+    ctx.stroke();
   }
   ctx.fillStyle = '#6b4a2a';
-  ctx.fillRect(468, CFG.GROUND_Y - 34, 40, 34);
-  ctx.fillRect(472, CFG.GROUND_Y - 62, 34, 28);
+  ctx.fillRect(460, CFG.GROUND_Y - 46, 54, 46);
+  ctx.fillRect(466, CFG.GROUND_Y - 82, 44, 36);
   ctx.strokeStyle = '#4a3018';
   ctx.lineWidth = 3;
-  ctx.strokeRect(468, CFG.GROUND_Y - 34, 40, 34);
-  ctx.strokeRect(472, CFG.GROUND_Y - 62, 34, 28);
+  ctx.strokeRect(460, CFG.GROUND_Y - 46, 54, 46);
+  ctx.strokeRect(466, CFG.GROUND_Y - 82, 44, 36);
+  text(ctx, 'SUPPLIES', 487, CFG.GROUND_Y - 54, 'bold 10px Arial', '#ffe9a0', 'center');
   ctx.fillStyle = '#3a3f4a';
-  for (const bx of [922, 958]) {
-    rr(ctx, bx, CFG.GROUND_Y - 44, 30, 44, 7);
+  for (const bx of [918, 964]) {
+    rr(ctx, bx, CFG.GROUND_Y - 56, 38, 56, 8);
     ctx.fill();
     ctx.fillStyle = '#e8c83a';
-    ctx.fillRect(bx + 4, CFG.GROUND_Y - 32, 22, 7);
+    ctx.fillRect(bx + 5, CFG.GROUND_Y - 42, 28, 9);
     ctx.fillStyle = '#3a3f4a';
   }
+  text(ctx, 'OIL', 960, CFG.GROUND_Y - 62, 'bold 12px Arial', '#ffe27a', 'center', '#000');
   ctx.strokeStyle = '#a8845c';
   ctx.lineWidth = 10;
   ctx.lineCap = 'round';
@@ -380,27 +429,27 @@ function drawGatherables(ctx, s) {
   for (const d of s.world.driftwood) {
     if (d.taken) continue;
     ctx.strokeStyle = '#a8845c';
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 17;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(d.x - 36, d.y);
-    ctx.quadraticCurveTo(d.x, d.y - 16, d.x + 36, d.y - 4);
+    ctx.moveTo(d.x - 50, d.y);
+    ctx.quadraticCurveTo(d.x, d.y - 22, d.x + 50, d.y - 6);
     ctx.stroke();
     ctx.strokeStyle = '#7a5c36';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(d.x - 13, d.y - 7);
-    ctx.lineTo(d.x - 3, d.y - 23);
+    ctx.moveTo(d.x - 18, d.y - 10);
+    ctx.lineTo(d.x - 4, d.y - 32);
     ctx.stroke();
   }
   // Mushrooms.
   for (const m of s.world.mushrooms) {
     if (m.taken) continue;
     ctx.fillStyle = '#e8e0c8';
-    ctx.fillRect(m.x - 5, m.y - 20, 10, 20);
+    ctx.fillRect(m.x - 7, m.y - 26, 14, 26);
     ctx.fillStyle = '#c94f3d';
     ctx.beginPath();
-    ctx.arc(m.x, m.y - 20, 17, Math.PI, 0);
+    ctx.arc(m.x, m.y - 26, 23, Math.PI, 0);
     ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.fillRect(m.x - 8, m.y - 30, 5, 5);
@@ -441,34 +490,42 @@ function drawGatherables(ctx, s) {
   ctx.stroke();
   if (f.lit) {
     const flick = 1 + Math.sin(s.beamT * 9) * 0.07;
+    // Halo first — the fire is a second light source, not a candle.
+    const halo = ctx.createRadialGradient(f.x, CFG.GROUND_Y - 40, 6, f.x, CFG.GROUND_Y - 40, 170);
+    halo.addColorStop(0, 'rgba(255,160,50,0.4)');
+    halo.addColorStop(1, 'rgba(255,160,50,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(f.x, CFG.GROUND_Y - 40, 170, 0, 7);
+    ctx.fill();
     ctx.fillStyle = '#ff9a2a';
     ctx.beginPath();
-    ctx.moveTo(f.x, CFG.GROUND_Y - 118 * flick);
-    ctx.quadraticCurveTo(f.x + 36, CFG.GROUND_Y - 36, f.x, CFG.GROUND_Y - 10);
-    ctx.quadraticCurveTo(f.x - 36, CFG.GROUND_Y - 36, f.x, CFG.GROUND_Y - 118 * flick);
+    ctx.moveTo(f.x, CFG.GROUND_Y - 158 * flick);
+    ctx.quadraticCurveTo(f.x + 48, CFG.GROUND_Y - 44, f.x, CFG.GROUND_Y - 10);
+    ctx.quadraticCurveTo(f.x - 48, CFG.GROUND_Y - 44, f.x, CFG.GROUND_Y - 158 * flick);
     ctx.fill();
     ctx.fillStyle = '#ff5a1e';
     ctx.beginPath();
-    ctx.moveTo(f.x + 14, CFG.GROUND_Y - 74);
-    ctx.quadraticCurveTo(f.x + 22, CFG.GROUND_Y - 30, f.x + 8, CFG.GROUND_Y - 12);
-    ctx.quadraticCurveTo(f.x - 4, CFG.GROUND_Y - 34, f.x + 14, CFG.GROUND_Y - 74);
+    ctx.moveTo(f.x + 18, CFG.GROUND_Y - 96);
+    ctx.quadraticCurveTo(f.x + 28, CFG.GROUND_Y - 36, f.x + 10, CFG.GROUND_Y - 12);
+    ctx.quadraticCurveTo(f.x - 6, CFG.GROUND_Y - 42, f.x + 18, CFG.GROUND_Y - 96);
     ctx.fill();
     ctx.fillStyle = '#ffe27a';
     ctx.beginPath();
-    ctx.arc(f.x, CFG.GROUND_Y - 28, 15, 0, 7);
+    ctx.arc(f.x, CFG.GROUND_Y - 32, 19, 0, 7);
     ctx.fill();
     // Rising sparks — the rescue signal reads from across the frame.
     ctx.fillStyle = 'rgba(255,190,80,0.9)';
-    for (const [ox, oy, orr] of [[-16, -128, 3.5], [10, -152, 3], [24, -118, 2.5], [-4, -176, 2.5], [16, -198, 2]]) {
+    for (const [ox, oy, orr] of [[-20, -168, 4], [12, -196, 3.5], [30, -150, 3], [-6, -226, 3], [20, -252, 2.5], [-28, -206, 2.5]]) {
       ctx.beginPath();
       ctx.arc(f.x + ox, CFG.GROUND_Y + oy, orr, 0, 7);
       ctx.fill();
     }
     // Plate under the pit — above the flame the beam wash hides text.
-    ctx.fillStyle = 'rgba(8,12,28,0.8)';
-    rr(ctx, f.x - 62, CFG.GROUND_Y + 16, 124, 24, 6);
+    ctx.fillStyle = 'rgba(8,12,28,0.85)';
+    rr(ctx, f.x - 74, CFG.GROUND_Y + 16, 148, 28, 6);
     ctx.fill();
-    text(ctx, 'SIGNAL FIRE', f.x, CFG.GROUND_Y + 34, 'bold 15px Arial', '#ffe9a0', 'center');
+    text(ctx, 'SIGNAL FIRE', f.x, CFG.GROUND_Y + 36, 'bold 17px Arial', '#ffe9a0', 'center');
   }
   // Build markers: barricade + thorn spots.
   for (const b of s.world.barricades) {
@@ -663,75 +720,105 @@ function drawGloom(ctx, s) {
   s.gloom.forEach((g, gi) => {
     const bob = Math.sin(g.bobPhase) * 5;
     const burning = g.state === 'burn';
-    const h = burning ? 115 - g.burnT * 54 : 122;
+    const h = burning ? 138 - g.burnT * 62 : 152;
     ctx.save();
     ctx.translate(g.x, g.y + bob);
-    // Wisp body — drawn large, with a pale rim on the lamp side so the dark
-    // body never sinks into the dark sky.
+    // Wisp body — drawn hero-large, with a pale rim on the lamp side so
+    // the dark body never sinks into the dark sky.
     const body = ctx.createLinearGradient(0, -h, 0, 0);
     body.addColorStop(0, burning ? 'rgba(255,120,40,0.85)' : 'rgba(20,26,54,0.92)');
     body.addColorStop(1, burning ? 'rgba(255,60,20,0.25)' : 'rgba(20,26,54,0.15)');
     ctx.fillStyle = body;
     ctx.beginPath();
-    ctx.moveTo(-43, 0);
-    ctx.quadraticCurveTo(-54, -h * 0.7, -22, -h);
-    ctx.quadraticCurveTo(0, -h - 22, 22, -h);
-    ctx.quadraticCurveTo(54, -h * 0.7, 43, 0);
-    ctx.quadraticCurveTo(22, -14, 0, 0);
-    ctx.quadraticCurveTo(-22, -14, -43, 0);
+    ctx.moveTo(-54, 0);
+    ctx.quadraticCurveTo(-68, -h * 0.7, -28, -h);
+    ctx.quadraticCurveTo(0, -h - 27, 28, -h);
+    ctx.quadraticCurveTo(68, -h * 0.7, 54, 0);
+    ctx.quadraticCurveTo(28, -17, 0, 0);
+    ctx.quadraticCurveTo(-28, -17, -54, 0);
     ctx.fill();
     if (!burning) {
       ctx.strokeStyle = 'rgba(160,200,255,0.5)';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(-43, 0);
-      ctx.quadraticCurveTo(-54, -h * 0.7, -22, -h);
-      ctx.quadraticCurveTo(0, -h - 22, 22, -h);
-      ctx.quadraticCurveTo(54, -h * 0.7, 43, 0);
+      ctx.moveTo(-54, 0);
+      ctx.quadraticCurveTo(-68, -h * 0.7, -28, -h);
+      ctx.quadraticCurveTo(0, -h - 27, 28, -h);
+      ctx.quadraticCurveTo(68, -h * 0.7, 54, 0);
       ctx.stroke();
     }
     // Pale eyes — the first thing you see in the fog.
-    const eyeY = -h + 40;
+    const eyeY = -h + 48;
     ctx.fillStyle = '#e8f4ff';
     ctx.shadowColor = '#bfe0ff';
     ctx.shadowBlur = 18;
     ctx.beginPath();
-    ctx.arc(-15, eyeY, 8, 0, 7);
-    ctx.arc(15, eyeY, 8, 0, 7);
+    ctx.arc(-19, eyeY, 10, 0, 7);
+    ctx.arc(19, eyeY, 10, 0, 7);
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#0a0f22';
     ctx.beginPath();
-    ctx.arc(-15, eyeY, 3.5, 0, 7);
-    ctx.arc(15, eyeY, 3.5, 0, 7);
+    ctx.arc(-19, eyeY, 4.5, 0, 7);
+    ctx.arc(19, eyeY, 4.5, 0, 7);
     ctx.fill();
     ctx.restore();
     if (burning) {
-      // Flame tongues over the body + a callout — a creature ON FIRE,
-      // not an orange blob.
+      // Flame tongues over the body + an ember burst + a callout — a
+      // creature caught mid-burn inside the beam, not an orange blob.
       ctx.fillStyle = '#ff9a2a';
-      for (const off of [-26, 0, 26]) {
+      for (const off of [-32, 0, 32]) {
         ctx.beginPath();
-        ctx.moveTo(g.x + off, g.y - h + 26);
-        ctx.quadraticCurveTo(g.x + off + 13, g.y - h - 12, g.x + off, g.y - h - 38);
-        ctx.quadraticCurveTo(g.x + off - 13, g.y - h - 12, g.x + off, g.y - h + 26);
+        ctx.moveTo(g.x + off, g.y - h + 30);
+        ctx.quadraticCurveTo(g.x + off + 16, g.y - h - 14, g.x + off, g.y - h - 46);
+        ctx.quadraticCurveTo(g.x + off - 16, g.y - h - 14, g.x + off, g.y - h + 30);
         ctx.fill();
       }
       ctx.fillStyle = '#ffe27a';
       ctx.beginPath();
-      ctx.arc(g.x, g.y - h + 8, 9, 0, 7);
+      ctx.arc(g.x, g.y - h + 10, 11, 0, 7);
       ctx.fill();
-      text(ctx, 'BURNING!', g.x, g.y - h - 52, 'bold 21px Arial', '#ffb35a', 'center', '#200a08');
+      ctx.strokeStyle = 'rgba(255,190,80,0.85)';
+      ctx.lineWidth = 4;
+      for (const [dx, dy] of [[-58, -30], [58, -34], [-46, 18], [50, 14], [0, -58]]) {
+        ctx.beginPath();
+        ctx.moveTo(g.x + dx * 0.55, g.y - h / 2 + dy * 0.55);
+        ctx.lineTo(g.x + dx, g.y - h / 2 + dy);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(8,12,28,0.85)';
+      rr(ctx, g.x - 62, g.y - h - 88, 124, 30, 7);
+      ctx.fill();
+      text(ctx, 'BURNING!', g.x, g.y - h - 66, 'bold 22px Arial', '#ffb35a', 'center');
     }
-    if (gi === 0 && s.phase === 'night') {
+    if (gi === 0 && g.state === 'walk' && (s.phase === 'night' || s.phase === 'dusk')) {
       // Name the threat once, the way the winners name their dangers.
-      ctx.fillStyle = 'rgba(8,12,28,0.78)';
-      rr(ctx, g.x - 56, g.y - h - 62, 112, 22, 6);
+      ctx.fillStyle = 'rgba(8,12,28,0.82)';
+      rr(ctx, g.x - 66, g.y - h - 72, 132, 26, 6);
       ctx.fill();
-      text(ctx, NAMES.THREAT.toUpperCase(), g.x, g.y - h - 46, 'bold 13px Arial', '#bfe0ff', 'center');
+      text(ctx, NAMES.THREAT.toUpperCase(), g.x, g.y - h - 53, 'bold 15px Arial', '#bfe0ff', 'center');
     }
     if (g.state === 'attack') {
-      text(ctx, '!', g.x, g.y - 176, 'bold 38px Arial', '#ff6a5a', 'center', '#200a08');
+      // Impact burst where the creature hits wood — splinters + a crack
+      // callout, so the build shot's climax is an action, not a pose.
+      const ix = g.x - 62;
+      const iy = g.y - 52;
+      ctx.strokeStyle = '#ffd9a0';
+      ctx.lineWidth = 4;
+      for (const [dx, dy] of [[-16, -14], [-20, 2], [-12, 14], [2, -20]]) {
+        ctx.beginPath();
+        ctx.moveTo(ix, iy);
+        ctx.lineTo(ix + dx, iy + dy);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#c98a4a';
+      for (const [dx, dy] of [[-24, -6], [-8, 16], [-28, 10]]) {
+        ctx.beginPath();
+        ctx.arc(ix + dx, iy + dy, 3.5, 0, 7);
+        ctx.fill();
+      }
+      text(ctx, 'CRACK!', g.x, g.y - h - 84, 'bold 24px Arial', '#ff8a6a', 'center', '#200a08');
+      text(ctx, '!', g.x, g.y - h - 52, 'bold 34px Arial', '#ff6a5a', 'center', '#200a08');
     }
   });
 }
@@ -741,27 +828,28 @@ function drawCrow(ctx, s) {
   if (c.state === 'away') return;
   ctx.fillStyle = '#14141c';
   ctx.beginPath();
-  ctx.ellipse(c.x, c.y, 25, 18, 0, 0, 7);
+  ctx.ellipse(c.x, c.y, 33, 24, 0, 0, 7);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(c.x + 22, c.y - 14, 13, 0, 7);
+  ctx.arc(c.x + 29, c.y - 19, 17, 0, 7);
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(c.x + 32, c.y - 14);
-  ctx.lineTo(c.x + 47, c.y - 9);
-  ctx.lineTo(c.x + 32, c.y - 5);
+  ctx.moveTo(c.x + 42, c.y - 19);
+  ctx.lineTo(c.x + 62, c.y - 12);
+  ctx.lineTo(c.x + 42, c.y - 7);
   ctx.closePath();
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(c.x - 18, c.y - 7);
-  ctx.lineTo(c.x - 47, c.y - 32);
-  ctx.lineTo(c.x - 36, c.y + 4);
+  ctx.moveTo(c.x - 24, c.y - 9);
+  ctx.lineTo(c.x - 62, c.y - 42);
+  ctx.lineTo(c.x - 47, c.y + 5);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#ffd76a';
   ctx.beginPath();
-  ctx.arc(c.x + 25, c.y - 18, 3.5, 0, 7);
+  ctx.arc(c.x + 33, c.y - 24, 4.5, 0, 7);
   ctx.fill();
+  text(ctx, 'THE CROW — FOOD THIEF', c.x, c.y - 52, 'bold 12px Arial', '#2c2620', 'center');
 }
 
 function drawWren(ctx, s) {
@@ -780,40 +868,45 @@ function drawWren(ctx, s) {
   ctx.beginPath();
   ctx.arc(x + w.dir * 30, y - 50, 84, 0, 7);
   ctx.fill();
-  // Raincoat body (yellow), hood, boots — drawn at twice the old size so
-  // the keeper reads clearly in every frame.
+  // Raincoat body (yellow), hood, boots — hero scale: the keeper is the
+  // human anchor of every frame and must read at thumbnail size.
   ctx.fillStyle = '#e8b93a';
-  rr(ctx, x - 22, y - 88, 44, 64, 14);
+  rr(ctx, x - 27, y - 106, 54, 78, 16);
   ctx.fill();
   ctx.fillStyle = '#c9972a';
-  ctx.fillRect(x - 22, y - 28, 44, 8);
+  ctx.fillRect(x - 27, y - 32, 54, 9);
   ctx.fillStyle = '#e8b93a';
   ctx.beginPath();
-  ctx.arc(x, y - 96, 22, 0, 7);
+  ctx.arc(x, y - 116, 27, 0, 7);
   ctx.fill();
   ctx.fillStyle = '#f2d492';
   ctx.beginPath();
-  ctx.arc(x + w.dir * 10, y - 96, 12, 0, 7);
+  ctx.arc(x + w.dir * 12, y - 116, 15, 0, 7);
   ctx.fill();
   ctx.fillStyle = '#2c2620';
-  ctx.fillRect(x - 18, y - 24, 14, 24);
-  ctx.fillRect(x + 4, y - 24, 14, 24);
+  ctx.fillRect(x - 22, y - 26, 17, 26);
+  ctx.fillRect(x + 5, y - 26, 17, 26);
+  // Name tag — the keeper has a name, like the winners' characters.
+  ctx.fillStyle = 'rgba(8,12,28,0.78)';
+  rr(ctx, x - 30, y - 168, 60, 21, 5);
+  ctx.fill();
+  text(ctx, 'WREN', x, y - 153, 'bold 13px Arial', '#ffe9a0', 'center');
   // Lantern in hand.
   ctx.strokeStyle = '#3a2c14';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(x + w.dir * 20, y - 68);
-  ctx.lineTo(x + w.dir * 36, y - 52);
+  ctx.moveTo(x + w.dir * 24, y - 82);
+  ctx.lineTo(x + w.dir * 44, y - 62);
   ctx.stroke();
   ctx.fillStyle = '#ffd76a';
-  rr(ctx, x + w.dir * 28, y - 56, 18, 24, 4);
+  rr(ctx, x + w.dir * 34, y - 68, 22, 29, 4);
   ctx.fill();
   // Lantern swing arc.
   if (w.swingT > 0) {
     ctx.strokeStyle = `rgba(255,220,120,${w.swingT * 2})`;
-    ctx.lineWidth = 8;
+    ctx.lineWidth = 10;
     ctx.beginPath();
-    ctx.arc(x, y - 48, 100, w.dir > 0 ? -0.9 : Math.PI - 0.9, w.dir > 0 ? 0.9 : Math.PI + 0.9);
+    ctx.arc(x, y - 56, 122, w.dir > 0 ? -0.9 : Math.PI - 0.9, w.dir > 0 ? 0.9 : Math.PI + 0.9);
     ctx.stroke();
   }
   ctx.restore();
@@ -874,14 +967,15 @@ function drawHUD(ctx, s) {
   // Lamp state chip + rescue progress pips (the run's whole arc in-frame).
   const lampTxt = s.lampLit ? 'LAMP: BURNING' : s.phase === 'night' ? 'LAMP: DARK' : 'LAMP: READY';
   text(ctx, lampTxt, 640, 82, 'bold 14px Arial', s.lampLit ? '#ffe27a' : '#9fb4d8', 'center');
-  if (s.phase === 'night' || s.phase === 'dusk') {
-    text(ctx, 'RESCUE', 452, 82, 'bold 12px Arial', '#9fb4d8', 'right');
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.arc(466 + i * 20, 77, 6, 0, 7);
-      if (i < s.day) { ctx.fillStyle = '#ffe27a'; ctx.fill(); }
-      else { ctx.strokeStyle = '#9fb4d8'; ctx.lineWidth = 2; ctx.stroke(); }
-    }
+  // Rescue pips in EVERY phase — the 3-night arc must be visible in all
+  // four screenshots, not only at night.
+  text(ctx, 'RESCUE', 446, 83, 'bold 13px Arial', '#9fb4d8', 'right');
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(462 + i * 26, 77, 9, 0, 7);
+    if (i < s.day - (s.phase === 'night' ? 0 : 1) || (s.phase !== 'night' && i < s.day)) { ctx.fillStyle = '#ffe27a'; ctx.fill(); }
+    else { ctx.strokeStyle = '#9fb4d8'; ctx.lineWidth = 2; ctx.stroke(); }
+    text(ctx, String(i + 1), 462 + i * 26, 82, 'bold 11px Arial', i < s.day ? '#201404' : '#9fb4d8', 'center');
   }
   // Bottom strip: dialog + prompt + keys.
   ctx.fillStyle = 'rgba(8,14,30,0.82)';
@@ -896,8 +990,8 @@ function drawBanner(ctx, s) {
   const a = clamp(s.banner.t, 0, 1);
   ctx.save();
   ctx.globalAlpha = Math.min(1, a * 2);
-  text(ctx, s.banner.text, 640, 132, 'bold 44px Arial', '#fff', 'center', '#0a1230');
-  text(ctx, s.banner.sub, 640, 162, 'bold 20px Arial', '#ffe9a0', 'center', '#0a1230');
+  text(ctx, s.banner.text, 640, 140, 'bold 56px Arial', '#fff', 'center', '#0a1230');
+  text(ctx, s.banner.sub, 640, 172, 'bold 22px Arial', '#ffe9a0', 'center', '#0a1230');
   ctx.restore();
 }
 
@@ -930,6 +1024,56 @@ function drawChoicePanel(ctx, s) {
   text(ctx, '2 · SAVE OIL', v.x + v.w / 2, v.y + 26, 'bold 19px Arial', '#fff', 'center');
   text(ctx, 'COOK & REST', v.x + v.w / 2, v.y + 48, 'bold 15px Arial', '#cfe0ff', 'center');
   if (chosen) text(ctx, chosen === 'burn' ? 'The lamp will burn tonight.' : 'Dark night — trust the barricades.', 640, 458, 'bold 16px Arial', '#ffe9a0', 'center');
+}
+
+function drawRescueStrip(ctx, s) {
+  // A timeline across the bottom band — the band the winners fill with
+  // panels. Three night nodes, a track, and the rescue ship at the end:
+  // the whole run's progression readable in one glance, in every shot.
+  if (s.phase === 'title' || s.phase === 'won' || s.phase === 'lost') return;
+  const y = 656;
+  ctx.fillStyle = 'rgba(8,14,30,0.72)';
+  ctx.fillRect(0, 636, 1280, 42);
+  text(ctx, 'RESCUE', 24, y + 7, 'bold 16px Arial', '#ffe9a0');
+  text(ctx, 'SURVIVE 3 NIGHTS — LIGHT THE SIGNAL FIRE', 24, y + 25, '10px Arial', '#9fb4d8');
+  ctx.strokeStyle = 'rgba(159,180,216,0.6)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(330, y + 8);
+  ctx.lineTo(1050, y + 8);
+  ctx.stroke();
+  const done = s.day - 1 + (s.phase === 'night' ? 0.55 : s.phase === 'dusk' ? 0.3 : 0.12);
+  ctx.strokeStyle = '#ffe27a';
+  ctx.beginPath();
+  ctx.moveTo(330, y + 8);
+  ctx.lineTo(330 + 720 * clamp(done / 3, 0, 1), y + 8);
+  ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const nx = 330 + i * 240;
+    ctx.beginPath();
+    ctx.arc(nx, y + 8, 15, 0, 7);
+    if (i < s.day - 1 || (i === s.day - 1 && s.phase === 'night')) { ctx.fillStyle = '#ffe27a'; ctx.fill(); }
+    else if (i === s.day - 1) { ctx.fillStyle = '#e8c83a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+    else { ctx.fillStyle = '#22304a'; ctx.fill(); ctx.strokeStyle = '#9fb4d8'; ctx.lineWidth = 2; ctx.stroke(); }
+    text(ctx, `N${i + 1}`, nx, y + 13, 'bold 13px Arial', i < s.day ? '#201404' : '#9fb4d8', 'center');
+  }
+  // Ship glyph at the end of the track.
+  ctx.fillStyle = '#ffe9a0';
+  ctx.beginPath();
+  ctx.moveTo(1085, y + 14);
+  ctx.lineTo(1165, y + 14);
+  ctx.lineTo(1152, y + 24);
+  ctx.lineTo(1098, y + 24);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(1121, y - 12, 4, 26);
+  ctx.beginPath();
+  ctx.moveTo(1125, y - 12);
+  ctx.lineTo(1148, y + 10);
+  ctx.lineTo(1125, y + 10);
+  ctx.closePath();
+  ctx.fill();
+  text(ctx, s.phase === 'night' && s.day === 3 ? 'TONIGHT!' : `NIGHT ${s.day} OF 3`, 1270, y + 13, 'bold 15px Arial', '#ffe9a0', 'right');
 }
 
 function drawTitle(ctx, s) {
@@ -980,6 +1124,7 @@ export function drawGame(ctx, s) {
   drawNightShade(ctx, s);
   drawBeam(ctx, s); // beam over the shade so it reads at night
   drawHUD(ctx, s);
+  drawRescueStrip(ctx, s);
   drawBanner(ctx, s);
   drawChoicePanel(ctx, s);
   if (s.phase === 'title') drawTitle(ctx, s);
@@ -987,8 +1132,8 @@ export function drawGame(ctx, s) {
   // Low-oil warning chip on the cover-critical night.
   if (s.phase === 'night' && s.oil <= 1 && !s.lampLit) {
     ctx.fillStyle = 'rgba(120,20,10,0.9)';
-    rr(ctx, 520, 628, 240, 34, 8);
+    rr(ctx, 520, 592, 240, 34, 8);
     ctx.fill();
-    text(ctx, 'OIL LOW — LAMP DARK', 640, 652, 'bold 18px Arial', '#ffd9d0', 'center');
+    text(ctx, 'OIL LOW — LAMP DARK', 640, 616, 'bold 18px Arial', '#ffd9d0', 'center');
   }
 }
