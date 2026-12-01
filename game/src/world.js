@@ -27,7 +27,7 @@ export function createWorld(seed) {
     mushrooms,
     pines,
     rocks,
-    trap: { x: CFG.TRAP_X, y: 512, ready: false, timer: 8 },
+    trap: { x: CFG.TRAP_X, y: 428, ready: false, timer: 8 },
     bushes: [
       { x: CFG.BUSH_A_X, y: CFG.GROUND_Y - 6, berries: 3 },
       { x: CFG.BUSH_B_X, y: CFG.GROUND_Y - 6, berries: 3 },

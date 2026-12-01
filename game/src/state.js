@@ -10,8 +10,8 @@ import { sfxPickup, sfxBuild, sfxEat, sfxLamp, sfxHit, sfxGloom, sfxWin, sfxLose
 // Dusk-choice buttons, in screen coordinates — render draws them, update
 // reads the clicks. Kept here so both agree on one truth.
 export const CHOICE_BUTTONS = {
-  burn: { x: 380, y: 380, w: 240, h: 60 },
-  save: { x: 660, y: 380, w: 240, h: 60 },
+  burn: { x: 390, y: 380, w: 240, h: 60 },
+  save: { x: 650, y: 380, w: 240, h: 60 },
 };
 
 export function createGame(seed) {

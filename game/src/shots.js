@@ -37,12 +37,16 @@ export function stageShot(name) {
     s.food = 3;
     s.lampLit = true;
     s.beamAngle = 0.9;
-    s.wren.x = 592;
+    // Wren large in the right foreground, swinging the lantern toward the
+    // one Gloomtide burning inside the beam.
+    s.wren.x = 810;
     s.wren.y = CFG.GROUND_Y;
     s.wren.onBalcony = false;
     s.wren.dir = 1;
+    s.wren.swingT = 0.5;
     s.world.barricades[0].built = { hp: 2 };
-    s.world.thorns[1].armed = true;
+    s.world.thorns[0].armed = true;
+    s.world.firepit.lit = true;
     s.world.trap.ready = true;
     s.world.driftwood[0].taken = true;
     s.world.driftwood[4].taken = true;
@@ -75,7 +79,7 @@ export function stageShot(name) {
     s.crow.state = 'perched';
     s.crow.perchX = CFG.BUSH_A_X + 40;
     s.crow.x = s.crow.perchX;
-    s.crow.y = CFG.GROUND_Y - 34;
+    s.crow.y = CFG.GROUND_Y - 56;
     s.banner = { text: 'DAY 1 — GATHER', sub: 'Wood, oil, food. The fog comes at night.', t: 99 };
     s.dialog = 'Wren: "Driftwood, oil, berries — before the fog."';
     s.prompt = 'E — GATHER DRIFTWOOD  +1 WOOD';
@@ -90,9 +94,9 @@ export function stageShot(name) {
     s.oil = 3;
     s.wood = 5;
     s.food = 2;
-    s.wren.x = 560;
-    s.wren.dir = -1;
-    s.gloom = [gloomAt(s, 60, 'walk')];
+    s.wren.x = 345;
+    s.wren.dir = 1;
+    s.gloom = [gloomAt(s, 60, 'walk'), gloomAt(s, 1180, 'walk')];
     s.dialog = 'Wren: "Three oil. Light, or supper?"';
     s.prompt = 'PRESS 1 TO BURN · 2 TO SAVE';
     return s;
@@ -107,8 +111,9 @@ export function stageShot(name) {
     s.wood = 1;
     s.food = 1;
     s.lampLit = false;
-    s.wren.x = 700;
+    s.wren.x = 760;
     s.wren.dir = 1;
+    s.wren.swingT = 0.5;
     const b = s.world.barricades[1];
     b.built = { hp: 1 };
     s.world.thorns[1].armed = true;
