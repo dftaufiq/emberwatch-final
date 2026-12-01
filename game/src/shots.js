@@ -38,14 +38,16 @@ export function stageShot(name) {
     s.lampLit = true;
     s.beamAngle = 0.9;
     // Wren large in the right foreground, swinging the lantern toward the
-    // one Gloomtide burning inside the beam.
-    s.wren.x = 810;
+    // one Gloomtide burning inside the beam. He stands clear of the fire
+    // pit (x 775) so the lit signal fire reads on its own.
+    s.wren.x = 862;
     s.wren.y = CFG.GROUND_Y;
     s.wren.onBalcony = false;
     s.wren.dir = 1;
     s.wren.swingT = 0.5;
     s.world.barricades[0].built = { hp: 2 };
     s.world.thorns[0].armed = true;
+    s.world.thorns[1].armed = true; // spikes by the fire, no ghost label by Wren
     s.world.firepit.lit = true;
     s.world.trap.ready = true;
     s.world.driftwood[0].taken = true;
@@ -54,7 +56,7 @@ export function stageShot(name) {
     s.gloom = [
       gloomAt(s, 300, 'walk'),
       gloomAt(s, 388, 'walk'),
-      gloomAt(s, 940, 'burn', 0.5),
+      gloomAt(s, 985, 'burn', 0.5),
       gloomAt(s, 1075, 'walk'),
     ];
     s.banner = { text: 'HOLD THE LIGHT!', sub: 'The Gloomtide hates the beam — dawn is coming.', t: 99 };
@@ -75,6 +77,10 @@ export function stageShot(name) {
     s.wren.dir = 1;
     s.world.driftwood[0].taken = true;
     s.world.trap.ready = true;
+    // A finished build already stands on day 1 — criterion 1's "something
+    // built" must show in the day shot too, not only dashed ghosts.
+    s.world.barricades[0].built = { hp: 3 };
+    s.world.thorns[0].armed = true;
     s.world.bushes[0].berries = 2;
     s.crow.state = 'perched';
     s.crow.perchX = CFG.BUSH_A_X + 40;
@@ -117,7 +123,9 @@ export function stageShot(name) {
     const b = s.world.barricades[1];
     b.built = { hp: 1 };
     s.world.thorns[1].armed = true;
-    const attacker = gloomAt(s, b.x - 30, 'attack');
+    // Attacker stands clear of the barricade so the built wood + its red
+    // HP bar read between Wren and the creature.
+    const attacker = gloomAt(s, b.x + 52, 'attack');
     attacker.target = b;
     attacker.attackT = 0.6;
     s.gloom = [attacker, gloomAt(s, 1000, 'walk')];

@@ -123,7 +123,7 @@ function drawSea(ctx, s, p) {
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.28)';
   ctx.lineWidth = 2;
-  for (let row = 0; row < 4; row++) {
+  for (let row = 0; row < 7; row++) {
     const y = 332 + row * 27;
     ctx.beginPath();
     for (let x = 0; x <= 1280; x += 16) {
@@ -152,6 +152,19 @@ function drawSea(ctx, s, p) {
     ctx.lineTo(sx + 26, sy - 6);
     ctx.lineTo(sx + 2, sy - 6);
     ctx.closePath();
+    ctx.fill();
+  }
+  // Foam where the sea meets the shore, plus drifting kelp-dark patches.
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let i = 0; i < 9; i++) {
+    ctx.beginPath();
+    ctx.ellipse(80 + i * 145 + Math.sin(s.beamT + i * 2.1) * 9, 424 + (i % 3) * 13, 34, 5, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.13)';
+  for (const [kx, ky, kw] of [[360, 388, 90], [700, 348, 120], [1120, 402, 80]]) {
+    ctx.beginPath();
+    ctx.ellipse(kx, ky, kw, 10, 0, 0, 7);
     ctx.fill();
   }
   // Fog bank rolling in at dusk/night.
@@ -224,6 +237,94 @@ function drawGround(ctx, s, p) {
   for (let i = 0; i < 6; i++) {
     ctx.beginPath();
     ctx.ellipse(500 + i * 24, 560 + (i % 2) * 10, 8, 4.5, 0.5, 0, 7);
+    ctx.fill();
+  }
+  // Foreground dressing — the near band must never read empty: a stone
+  // path from the tower door, supply crates and oil barrels by the tower,
+  // a stacked wood pile, a rope fence along the plateau edge, dense extra
+  // grass, pebbles and rain puddles that catch the sky's colour.
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  for (let i = 0; i < 7; i++) {
+    ctx.beginPath();
+    ctx.ellipse(618 + (i % 2) * 34, 492 + i * 27, 30 - i * 1.5, 10, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#6b4a2a';
+  ctx.fillRect(468, CFG.GROUND_Y - 34, 40, 34);
+  ctx.fillRect(472, CFG.GROUND_Y - 62, 34, 28);
+  ctx.strokeStyle = '#4a3018';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(468, CFG.GROUND_Y - 34, 40, 34);
+  ctx.strokeRect(472, CFG.GROUND_Y - 62, 34, 28);
+  ctx.fillStyle = '#3a3f4a';
+  for (const bx of [922, 958]) {
+    rr(ctx, bx, CFG.GROUND_Y - 44, 30, 44, 7);
+    ctx.fill();
+    ctx.fillStyle = '#e8c83a';
+    ctx.fillRect(bx + 4, CFG.GROUND_Y - 32, 22, 7);
+    ctx.fillStyle = '#3a3f4a';
+  }
+  ctx.strokeStyle = '#a8845c';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(806, CFG.GROUND_Y + 52 - i * 13);
+    ctx.lineTo(872, CFG.GROUND_Y + 52 - i * 13);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#8a6a3a';
+  ctx.lineWidth = 3;
+  for (const fx of [352, 452, 828, 928]) ctx.fillRect(fx, CFG.GROUND_Y - 16, 5, 22);
+  ctx.beginPath();
+  ctx.moveTo(352, CFG.GROUND_Y - 13);
+  ctx.quadraticCurveTo(402, CFG.GROUND_Y - 4, 452, CFG.GROUND_Y - 13);
+  ctx.quadraticCurveTo(640, CFG.GROUND_Y - 4, 828, CFG.GROUND_Y - 13);
+  ctx.quadraticCurveTo(878, CFG.GROUND_Y - 4, 928, CFG.GROUND_Y - 13);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(46,84,40,0.7)';
+  ctx.lineWidth = 2.5;
+  for (const gx of [90, 330, 560, 700, 880, 1040, 1170, 600, 760]) {
+    for (const off of [-6, 3]) {
+      ctx.beginPath();
+      ctx.moveTo(gx + off, 690);
+      ctx.quadraticCurveTo(gx + off * 1.7, 668, gx + off * 2.2, 656);
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  for (const [px, py, pr] of [[180, 520, 13], [1085, 545, 16], [420, 640, 11], [860, 665, 14], [250, 690, 9], [1030, 700, 10]]) {
+    ctx.beginPath();
+    ctx.arc(px, py, pr, 0, 7);
+    ctx.fill();
+  }
+  ctx.fillStyle = s.phase === 'day' ? 'rgba(140,190,235,0.5)' : 'rgba(150,180,230,0.28)';
+  for (const [px, py, pw] of [[560, 618, 64], [742, 588, 48], [1090, 628, 56]]) {
+    ctx.beginPath();
+    ctx.ellipse(px, py, pw, 9, 0, 0, 7);
+    ctx.fill();
+  }
+  // Speckle across the central path so no stretch of ground is flat fill.
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  for (let i = 0; i < 26; i++) {
+    const sx = 356 + ((i * 173) % 570);
+    const sy = 500 + ((i * 89) % 168);
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 5 + (i % 3) * 3, 2.6, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  for (let i = 0; i < 18; i++) {
+    const sx = 380 + ((i * 211) % 520);
+    const sy = 512 + ((i * 67) % 160);
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 7 + (i % 4) * 2, 3.4, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#e86a8a';
+  for (const [fx, fy] of [[398, 520], [905, 520], [262, 486], [1018, 492]]) {
+    ctx.beginPath();
+    ctx.arc(fx, fy, 4, 0, 7);
     ctx.fill();
   }
   // Pines — drawn half again as large so the island reads at thumbnail size.
@@ -339,16 +440,35 @@ function drawGatherables(ctx, s) {
   ctx.lineTo(f.x - 22, CFG.GROUND_Y - 22);
   ctx.stroke();
   if (f.lit) {
+    const flick = 1 + Math.sin(s.beamT * 9) * 0.07;
     ctx.fillStyle = '#ff9a2a';
     ctx.beginPath();
-    ctx.moveTo(f.x, CFG.GROUND_Y - 84);
-    ctx.quadraticCurveTo(f.x + 28, CFG.GROUND_Y - 32, f.x, CFG.GROUND_Y - 10);
-    ctx.quadraticCurveTo(f.x - 28, CFG.GROUND_Y - 32, f.x, CFG.GROUND_Y - 84);
+    ctx.moveTo(f.x, CFG.GROUND_Y - 118 * flick);
+    ctx.quadraticCurveTo(f.x + 36, CFG.GROUND_Y - 36, f.x, CFG.GROUND_Y - 10);
+    ctx.quadraticCurveTo(f.x - 36, CFG.GROUND_Y - 36, f.x, CFG.GROUND_Y - 118 * flick);
+    ctx.fill();
+    ctx.fillStyle = '#ff5a1e';
+    ctx.beginPath();
+    ctx.moveTo(f.x + 14, CFG.GROUND_Y - 74);
+    ctx.quadraticCurveTo(f.x + 22, CFG.GROUND_Y - 30, f.x + 8, CFG.GROUND_Y - 12);
+    ctx.quadraticCurveTo(f.x - 4, CFG.GROUND_Y - 34, f.x + 14, CFG.GROUND_Y - 74);
     ctx.fill();
     ctx.fillStyle = '#ffe27a';
     ctx.beginPath();
-    ctx.arc(f.x, CFG.GROUND_Y - 28, 13, 0, 7);
+    ctx.arc(f.x, CFG.GROUND_Y - 28, 15, 0, 7);
     ctx.fill();
+    // Rising sparks — the rescue signal reads from across the frame.
+    ctx.fillStyle = 'rgba(255,190,80,0.9)';
+    for (const [ox, oy, orr] of [[-16, -128, 3.5], [10, -152, 3], [24, -118, 2.5], [-4, -176, 2.5], [16, -198, 2]]) {
+      ctx.beginPath();
+      ctx.arc(f.x + ox, CFG.GROUND_Y + oy, orr, 0, 7);
+      ctx.fill();
+    }
+    // Plate under the pit — above the flame the beam wash hides text.
+    ctx.fillStyle = 'rgba(8,12,28,0.8)';
+    rr(ctx, f.x - 62, CFG.GROUND_Y + 16, 124, 24, 6);
+    ctx.fill();
+    text(ctx, 'SIGNAL FIRE', f.x, CFG.GROUND_Y + 34, 'bold 15px Arial', '#ffe9a0', 'center');
   }
   // Build markers: barricade + thorn spots.
   for (const b of s.world.barricades) {
@@ -417,6 +537,12 @@ function drawTower(ctx, s) {
     ctx.lineTo(cx + CFG.TOWER_W / 2, y);
     ctx.stroke();
   }
+  // Name plaque over the door — the rock has a name, like the winners'
+  // named places.
+  ctx.fillStyle = '#4a3220';
+  rr(ctx, cx - 58, base - 108, 116, 22, 5);
+  ctx.fill();
+  text(ctx, 'GALLOWLIGHT', cx, base - 92, 'bold 13px Arial', '#ffe9a0', 'center');
   // Door.
   ctx.fillStyle = '#4a3220';
   rr(ctx, cx - 22, base - 78, 44, 78, 16);
@@ -534,7 +660,7 @@ function drawNightShade(ctx, s) {
 }
 
 function drawGloom(ctx, s) {
-  for (const g of s.gloom) {
+  s.gloom.forEach((g, gi) => {
     const bob = Math.sin(g.bobPhase) * 5;
     const burning = g.state === 'burn';
     const h = burning ? 115 - g.burnT * 54 : 122;
@@ -580,10 +706,34 @@ function drawGloom(ctx, s) {
     ctx.arc(15, eyeY, 3.5, 0, 7);
     ctx.fill();
     ctx.restore();
-    if (g.state === 'attack') {
-      text(ctx, '!', g.x, g.y - 150, 'bold 38px Arial', '#ff6a5a', 'center', '#200a08');
+    if (burning) {
+      // Flame tongues over the body + a callout — a creature ON FIRE,
+      // not an orange blob.
+      ctx.fillStyle = '#ff9a2a';
+      for (const off of [-26, 0, 26]) {
+        ctx.beginPath();
+        ctx.moveTo(g.x + off, g.y - h + 26);
+        ctx.quadraticCurveTo(g.x + off + 13, g.y - h - 12, g.x + off, g.y - h - 38);
+        ctx.quadraticCurveTo(g.x + off - 13, g.y - h - 12, g.x + off, g.y - h + 26);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#ffe27a';
+      ctx.beginPath();
+      ctx.arc(g.x, g.y - h + 8, 9, 0, 7);
+      ctx.fill();
+      text(ctx, 'BURNING!', g.x, g.y - h - 52, 'bold 21px Arial', '#ffb35a', 'center', '#200a08');
     }
-  }
+    if (gi === 0 && s.phase === 'night') {
+      // Name the threat once, the way the winners name their dangers.
+      ctx.fillStyle = 'rgba(8,12,28,0.78)';
+      rr(ctx, g.x - 56, g.y - h - 62, 112, 22, 6);
+      ctx.fill();
+      text(ctx, NAMES.THREAT.toUpperCase(), g.x, g.y - h - 46, 'bold 13px Arial', '#bfe0ff', 'center');
+    }
+    if (g.state === 'attack') {
+      text(ctx, '!', g.x, g.y - 176, 'bold 38px Arial', '#ff6a5a', 'center', '#200a08');
+    }
+  });
 }
 
 function drawCrow(ctx, s) {
@@ -721,9 +871,18 @@ function drawHUD(ctx, s) {
     text(ctx, String(n), ix + 34, 56, 'bold 26px Arial', '#fff');
     ix += 130;
   }
-  // Lamp state chip.
+  // Lamp state chip + rescue progress pips (the run's whole arc in-frame).
   const lampTxt = s.lampLit ? 'LAMP: BURNING' : s.phase === 'night' ? 'LAMP: DARK' : 'LAMP: READY';
   text(ctx, lampTxt, 640, 82, 'bold 14px Arial', s.lampLit ? '#ffe27a' : '#9fb4d8', 'center');
+  if (s.phase === 'night' || s.phase === 'dusk') {
+    text(ctx, 'RESCUE', 452, 82, 'bold 12px Arial', '#9fb4d8', 'right');
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(466 + i * 20, 77, 6, 0, 7);
+      if (i < s.day) { ctx.fillStyle = '#ffe27a'; ctx.fill(); }
+      else { ctx.strokeStyle = '#9fb4d8'; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+  }
   // Bottom strip: dialog + prompt + keys.
   ctx.fillStyle = 'rgba(8,14,30,0.82)';
   ctx.fillRect(0, 678, 1280, 42);
